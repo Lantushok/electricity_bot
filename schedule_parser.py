@@ -1,5 +1,7 @@
 """Розбір картинки графіка погодинних відключень (ГПВ) Закарпаттяобленерго.
 
+Зараз це запасне джерело: основні дані бот бере з JSON API (див. source.py).
+
 Картинка — таблиця: 12 рядків (підчерги 1-1 … 6-2) × 24 годинні клітинки.
 Кожна година ділиться на дві половини по 30 хв. Кольорова половина = відключення.
 
@@ -13,8 +15,8 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-import numpy as np
-from PIL import Image
+# numpy / Pillow імпортуються всередині функцій розбору: вони потрібні лише для
+# запасного варіанта з картинкою, а Schedule та SUBQUEUES використовує весь бот.
 
 SUBQUEUES = [f"{q}-{s}" for q in range(1, 7) for s in (1, 2)]
 SLOTS = 48  # 24 години × 2 половини
@@ -52,6 +54,8 @@ def fmt_min(m: int) -> str:
 
 def _line_positions(profile: np.ndarray, threshold: float) -> list[int]:
     """Центри груп суміжних індексів, де profile > threshold."""
+    import numpy as np
+
     idx = np.where(profile > threshold)[0]
     if len(idx) == 0:
         return []
@@ -98,6 +102,9 @@ def _is_coloured(rgb: np.ndarray) -> bool:
 
 
 def parse_image(data: bytes, read_date: bool = True) -> Schedule:
+    import numpy as np
+    from PIL import Image
+
     img = Image.open(io.BytesIO(data)).convert("RGB")
     a = np.asarray(img).astype(np.int16)
     h, w, _ = a.shape
