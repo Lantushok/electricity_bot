@@ -1,0 +1,14 @@
+[Unit]
+Description=Telegram bot: графік відключень Закарпаттяобленерго
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/outage-bot
+ExecStart=/home/pi/outage-bot/venv/bin/python bot.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
